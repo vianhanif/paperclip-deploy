@@ -1,0 +1,3 @@
+[submodule "src/paperclip"]
+	path = src/paperclip
+	url = https://github.com/vianhanif/paperclip.git

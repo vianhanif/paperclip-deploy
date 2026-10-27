@@ -41,9 +41,8 @@ if [ "$1" = "migrate" ]; then
     log_info "PostgreSQL is ready!"
     
     # Run Drizzle migrations
-    # Adjust command based on Paperclip's actual migration setup
     log_info "Running Drizzle migrations..."
-    if pnpm --filter @paperclipai/db exec tsx src/migrate.ts; then
+    if pnpm --filter @paperclipai/db migrate; then
         log_info "Migrations completed successfully!"
         exit 0
     else

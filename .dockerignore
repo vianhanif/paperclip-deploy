@@ -1,12 +1,15 @@
 .git
 .gitignore
+.gitmodules
 node_modules
-dist
+**/node_modules
+**/dist
 .env
 .env.local
 secrets.yaml
 README.md
 Makefile
+LICENSE
 base/
 overlays/
 .vscode

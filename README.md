@@ -26,11 +26,11 @@ make build
 make up
 
 # 4. Port-forward Paperclip
-kubectl -n paperclip port-forward svc/paperclip 18080:8080 &
+kubectl -n paperclip port-forward svc/paperclip 3100:3100 &
 
 # 5. Access
-open http://localhost:18080
-# Health check: curl http://localhost:18080/api/health
+open http://localhost:3100
+# Health check: curl http://localhost:3100/api/health
 ```
 
 ## Project Structure

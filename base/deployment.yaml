@@ -21,7 +21,7 @@ spec:
         image: paperclip:local
         imagePullPolicy: Never
         ports:
-        - containerPort: 8080
+        - containerPort: 3100
           name: http
         env:
         - name: NODE_ENV
@@ -64,19 +64,23 @@ spec:
             secretKeyRef:
               name: paperclip-secret
               key: DB_PASSWORD
+        - name: PAPERCLIP_DEFAULT_AGENT_ADAPTER
+          value: "opencode_local"
+        - name: PAPERCLIP_DEFAULT_AGENT_MODEL
+          value: "9router/General_Opencode"
         readinessProbe:
           httpGet:
             path: /api/health
-            port: http
-          initialDelaySeconds: 15
+            port: 3100
+          initialDelaySeconds: 30
           periodSeconds: 10
           timeoutSeconds: 3
           failureThreshold: 3
         livenessProbe:
           httpGet:
             path: /api/health
-            port: http
-          initialDelaySeconds: 30
+            port: 3100
+          initialDelaySeconds: 60
           periodSeconds: 10
           timeoutSeconds: 3
           failureThreshold: 3

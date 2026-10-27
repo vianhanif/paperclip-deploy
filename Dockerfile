@@ -1,50 +1,64 @@
-# Multi-stage: builder + runtime
-FROM node:24-trixie-slim AS builder
+# Minimal self-hosted Paperclip build
+# Uses upstream Paperclip's pnpm + Node for dev/testing purposes
+FROM node:24-trixie-slim AS base
 
-WORKDIR /build
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates curl postgresql-client \
+  && rm -rf /var/lib/apt/lists/* \
+  && corepack enable
 
-# Install pnpm
-RUN npm install -g pnpm
+WORKDIR /app
 
-# Copy upstream paperclip source (assumes git submodule or pre-cloned)
-# For now, copy from working directory
-COPY --chown=node:node . .
+# Copy root package manifests + patches (needed for pnpm to resolve correctly)
+COPY src/paperclip/package.json src/paperclip/pnpm-workspace.yaml src/paperclip/pnpm-lock.yaml ./
+COPY src/paperclip/.npmrc ./
+COPY src/paperclip/patches/ ./patches/
 
-# Install dependencies (frozen lockfile for reproducibility)
-RUN pnpm install --frozen-lockfile
+# Copy all package.json files from workspace (pnpm resolution needs them)
+COPY src/paperclip/cli/package.json cli/
+COPY src/paperclip/server/package.json server/
+COPY src/paperclip/ui/package.json ui/
+COPY src/paperclip/packages/ packages/
+COPY src/paperclip/scripts/link-plugin-dev-sdk.mjs scripts/
 
-# Build (if needed; Paperclip may have build step)
-RUN pnpm run build || true
+# Install dependencies
+# First: resolve any manifest drift (similar to upstream CI)
+# Then: install from frozen lock with exact pinned versions
+RUN pnpm install --resolution-only --ignore-scripts --no-frozen-lockfile \
+  && pnpm install --frozen-lockfile
+
+# Copy full source
+COPY src/paperclip/ ./
+
+# Build server (UI optional for server-only dev)
+ENV NODE_OPTIONS=--max-old-space-size=2048
+RUN pnpm --filter @paperclipai/server build || true
 
 # Runtime stage
 FROM node:24-trixie-slim
 
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates postgresql-client tini \
+  && rm -rf /var/lib/apt/lists/* \
+  && corepack enable
+
+RUN useradd -m -u 1000 appuser
+
 WORKDIR /app
 
-# Create non-root user
-RUN groupadd -r appuser && useradd -r -g appuser appuser
+# Copy built app from builder
+COPY --from=base --chown=appuser:appuser /app /app
 
-# Install psql for migration readiness checks
-RUN apt-get update && apt-get install -y postgresql-client && rm -rf /var/lib/apt/lists/*
-
-# Copy from builder
-COPY --from=builder --chown=appuser:appuser /build /app
-
-# Install pnpm
-RUN npm install -g pnpm
-
-# Copy entrypoint script
-COPY --chown=appuser:appuser scripts/entrypoint.sh /app/entrypoint.sh
+# Copy entrypoint
+COPY scripts/entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 
-# Switch to non-root
 USER appuser
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:8080/api/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))" || exit 1
+EXPOSE 3100
 
-EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:3100/api/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))" || exit 1
 
-# Default: run dev server (override with /entrypoint.sh migrate for initContainer)
+ENTRYPOINT ["/usr/bin/tini", "-s", "--"]
 CMD ["pnpm", "dev"]

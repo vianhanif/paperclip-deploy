@@ -6,7 +6,7 @@ metadata:
 spec:
   type: NodePort
   ports:
-  - port: 8080
+  - port: 3100
     targetPort: http
     protocol: TCP
-    nodePort: 30080  # k3d NodePort exposes to host:30080 → 18080 via port-forward
+    nodePort: 30080

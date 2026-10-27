@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: paperclip-config
+  namespace: paperclip
+data:
+  NODE_ENV: "development"
+  LOG_LEVEL: "info"
+  DB_HOST: "postgres-0.postgres.paperclip.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "paperclip"

@@ -1,0 +1,12 @@
+.env
+.env.local
+secrets.yaml
+*.kubeconfig
+.DS_Store
+node_modules/
+dist/
+.container-logs/
+.vscode/
+.idea/
+*.swp
+overlays/local/secret.yaml

@@ -1,0 +1,3 @@
+# Note: PVC is auto-created by StatefulSet volumeClaimTemplates
+# This file is informational; can be omitted if using volumeClaimTemplates
+# Kept for clarity in base/ structure

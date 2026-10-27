@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+bases:
+- ../../base
+
+patchesStrategicMerge:
+- nodeport-patch.yaml
+
+commonLabels:
+  environment: local
+
+resources:
+- secret.yaml  # Real secrets (user provides, not committed)
+
+# Note: secret.yaml must exist and be gitignored
+# Generate from base/secret.example.yaml with real values

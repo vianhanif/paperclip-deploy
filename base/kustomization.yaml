@@ -8,7 +8,6 @@ resources:
 - deployment.yaml
 - service.yaml
 - configmap.yaml
-- secret.example.yaml
 - postgres/statefulset.yaml
 - postgres/service.yaml
 

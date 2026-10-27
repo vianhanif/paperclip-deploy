@@ -9,6 +9,5 @@ README.md
 Makefile
 base/
 overlays/
-scripts/
 .vscode
 .idea

@@ -5,7 +5,7 @@ NAMESPACE := paperclip
 
 build:
 	@echo "Building Docker image: $(IMAGE_NAME)"
-	docker build -t $(IMAGE_NAME) .
+	docker build -f src/paperclip/Dockerfile --target production -t $(IMAGE_NAME) src/paperclip/
 	@echo "Build complete. Image: $(IMAGE_NAME)"
 
 up:

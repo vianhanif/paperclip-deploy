@@ -67,7 +67,7 @@ spec:
         - name: PAPERCLIP_DEFAULT_AGENT_ADAPTER
           value: "opencode_local"
         - name: PAPERCLIP_DEFAULT_AGENT_MODEL
-          value: "9router/General_Opencode"
+          value: "9router/General"
         readinessProbe:
           httpGet:
             path: /api/health
